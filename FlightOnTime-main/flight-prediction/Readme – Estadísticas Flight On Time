@@ -1,5 +1,5 @@
 
-**Estadísticas con MySQL – FlightOnTime
+** Estadísticas con MySQL – FlightOnTime **
 
 Este documento describe la implementación de estadísticas persistentes en MySQL para el proyecto FlightOnTime, siguiendo buenas prácticas de arquitectura de microservicios con Spring Boot.
 
