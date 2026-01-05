@@ -1,0 +1,28 @@
+eureka:
+  client:
+    register-with-eureka: false
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: msvc-gateway
+  cloud:
+    gateway:
+      routes:
+
+        - id: prediccion
+          uri: http://localhost:8090
+          predicates:
+            - Path=/prediccion/**
+
+        - id: api-routes
+          uri: http://localhost:8090
+          predicates:
+            - Path=/api/**
+
+        - id: auth
+          uri: http://localhost:8090
+          predicates:
+            - Path=/login/**,/usuarios/**
