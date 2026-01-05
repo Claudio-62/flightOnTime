@@ -1,0 +1,168 @@
+
+**Estadísticas con MySQL – FlightOnTime
+
+Este documento describe la implementación de estadísticas persistentes en MySQL para el proyecto FlightOnTime, siguiendo buenas prácticas de arquitectura de microservicios con Spring Boot.
+
+1️⃣ Documentación de la implementación
+   Objetivo
+
+Registrar y analizar estadísticas de las predicciones de vuelos realizadas por el microservicio flight-prediction, permitiendo obtener métricas históricas y agregadas como:
+    • Total de predicciones
+    • Predicciones a tiempo vs retrasadas
+    • Porcentaje de retrasos
+    • Tiempo promedio de retraso
+    • Estadísticas por aerolínea, aeropuerto y fecha
+
+   Servicio responsable
+    • Microservicio: flight-prediction
+    • Base de datos: MySQL 8
+
+   Los servicios config-server, eureka y gateway no gestionan persistencia, respetando el principio de separación de responsabilidades.
+
+  Modelo de datos
+
+Cada predicción ejecutada genera un registro en la tabla flight_prediction_stats, lo que permite:
+    • Trazabilidad de predicciones
+    • Análisis histórico
+    • Generación de métricas agregadas
+
+2️⃣ Diagramas de arquitectura (C4)
+
+ Diagrama C4 – Nivel Contexto
+[Usuario / Cliente]
+        |
+        v
+[API Gateway]
+        |
+        v
+[Flight Prediction Service]
+        |
+        v
+[MySQL – Flight Prediction DB]
+
+   El usuario accede al sistema exclusivamente a través del API Gateway.
+
+   Diagrama C4 – Nivel Contenedor
++-------------------+
+| Config Server     |
++-------------------+
+          ^
+          |
++-------------------+        +-------------------+
+| Eureka Server     |<------>| API Gateway      |
++-------------------+        +-------------------+
+                                      |
+                                      v
+                           +---------------------------+
+                           | Flight Prediction Service |
+                           | - REST API                |
+                           | - Lógica de predicción    |
+                           | - Estadísticas (JPA)      |
+                           +---------------------------+
+                                      |
+                                      v
+                           +---------------------------+
+                           | MySQL                     |
+                           | flight_prediction_db      |
+                           +---------------------------+
+
+3️⃣ Criterios de evaluación técnica
+
+* Arquitectura
+
+    • Uso correcto de microservicios
+    • Separación clara de responsabilidades
+    • Persistencia solo en servicios de dominio
+
+* Backend
+
+    • Spring Boot + Spring Data JPA
+    • Uso de consultas agregadas (COUNT, AVG, GROUP BY)
+    • Manejo correcto de entidades y repositorios
+
+* Base de datos
+
+    • MySQL como motor relacional
+    • Diseño normalizado
+    • Uso de índices implícitos (Primary Key)
+
+*Calidad
+
+    • Código limpio y mantenible
+    • Endpoints REST claros
+    • Documentación adecuada
+
+
+4️⃣ Consultas SQL optimizadas
+   Total de predicciones
+
+SELECT COUNT(*) FROM flight_prediction_stats;
+
+  Predicciones retrasadas
+
+SELECT COUNT(*)
+
+FROM flight_prediction_stats
+
+WHERE predicted_delay = true;
+
+  Porcentaje de retrasos
+
+SELECT
+  
+(SUM(predicted_delay = true) / COUNT(*)) * 100 AS delay_percentage
+
+FROM flight_prediction_stats;
+
+  Tiempo promedio de retraso
+
+SELECT AVG(delay_minutes)
+
+FROM flight_prediction_stats
+
+WHERE predicted_delay = true;
+
+  Predicciones por aerolínea
+
+SELECT airline, COUNT(*)
+
+FROM flight_prediction_stats
+
+GROUP BY airline;
+
+5️⃣ Propuesta de Dashboard (futuro)
+
+   Métricas visuales recomendadas
+    • Gráfico de torta: vuelos a tiempo vs retrasados
+    • Gráfico de barras: predicciones por aerolínea
+    • Línea temporal: predicciones por día
+
+  KPIs: - % de vuelos retrasados - Retraso promedio
+
+  Tecnologías sugeridas
+
+    • Backend: Endpoint REST /api/stats
+
+    • Frontend: Chart.js o React
+
+    • Alternativa: Grafana + MySQL
+
+
+   Ejemplo de endpoint
+
+GET /flight-prediction/api/stats/summary
+
+   
+Conclusión:
+
+La implementación de estadísticas con MySQL en FlightOnTime permite:
+
+    • Análisis histórico de predicciones
+
+    • Escalabilidad del sistema
+
+    • Trazabilidad completa de resultados
+
+    • Base sólida para dashboards y analítica avanzada
+
+
